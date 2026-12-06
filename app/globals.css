@@ -1039,3 +1039,24 @@ select:focus {
     padding-right: 16px;
   }
 }
+
+/* ---------- loading ---------- */
+.loading {
+  display: grid;
+  gap: 12px;
+  padding: 48px 0;
+  max-width: 260px;
+}
+.loading-rule {
+  height: 2px;
+  background: linear-gradient(90deg, var(--rule), var(--ink-faint), var(--rule));
+  background-size: 200% 100%;
+  animation: loading-sweep 1.4s linear infinite;
+}
+@keyframes loading-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-rule { animation: none; }
+}
