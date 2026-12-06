@@ -47,6 +47,7 @@ export async function Shell({ children }: { children: ReactNode }) {
               Customers
             </NavLink>
             <NavLink href="/suspense">Suspense</NavLink>
+            <NavLink href="/lookup">Address lookup</NavLink>
           </div>
           <div className="nav-group">
             <span className="nav-label">Money out</span>
