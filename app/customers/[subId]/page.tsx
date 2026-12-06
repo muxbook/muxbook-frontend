@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { createPayout } from "@/app/actions";
 import { CopyButton } from "@/components/client";
 import { PayoutForm } from "@/components/forms";
-import { Addr, Amount, Empty, PageHead, Panel, StateBadge, TxLink } from "@/components/ui";
+import { Addr, Amount, Empty, PageHead, Panel, PayoutTxs, StateBadge, TxLink } from "@/components/ui";
 import { api, ApiError, getOverview, tokenMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { CustomerDetail, EntryLine, Payout } from "@/lib/types";
@@ -176,7 +176,7 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
                           <StateBadge state={p.state} />
                         </td>
                         <td>
-                          <TxLink hash={p.txHash} network={overview.network} />
+                          <PayoutTxs payout={p} network={overview.network} />
                         </td>
                       </tr>
                     ))}

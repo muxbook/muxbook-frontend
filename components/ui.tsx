@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { explorer, explorerForAddress, formatAmount, formatLedger, shortAddress, shortHash } from "@/lib/format";
-import type { Reconciliation, TokenInfo } from "@/lib/types";
+import type { Payout, Reconciliation, TokenInfo } from "@/lib/types";
 
 import { CopyButton } from "./client";
 
@@ -67,6 +67,27 @@ export function TxLink({ hash, network }: { hash: string | null; network: string
     <a className="mono" href={explorer(network, "tx", hash)} target="_blank" rel="noreferrer" title={hash}>
       {shortHash(hash)}
     </a>
+  );
+}
+
+/**
+ * A payout's transactions. Immediate payouts have one; queued payouts have
+ * the queue transaction plus the one that sent or cancelled them.
+ */
+export function PayoutTxs({ payout, network }: { payout: Payout; network: string }) {
+  if (!payout.queueTxHash) return <TxLink hash={payout.txHash} network={network} />;
+  const steps: [string, string][] = [["Queued", payout.queueTxHash]];
+  if (payout.state === "sent" && payout.txHash && payout.txHash !== payout.queueTxHash) steps.push(["Sent", payout.txHash]);
+  if (payout.cancelTxHash) steps.push(["Cancelled", payout.cancelTxHash]);
+  return (
+    <ul className="tx-steps">
+      {steps.map(([label, hash]) => (
+        <li key={label}>
+          <span className="faint">{label}</span>
+          <TxLink hash={hash} network={network} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

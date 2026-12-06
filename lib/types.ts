@@ -90,7 +90,10 @@ export interface Payout {
   state: PayoutState;
   chainPayoutId: string | null;
   releaseAt: string | null;
+  /** The latest transaction: the send, or the queue transaction while queued. */
   txHash: string | null;
+  queueTxHash: string | null;
+  cancelTxHash: string | null;
   error: string | null;
   createdAt: string;
   updatedAt: string;

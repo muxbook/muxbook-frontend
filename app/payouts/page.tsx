@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { cancelPayout, createPayout, executePayout } from "@/app/actions";
 import { ActionButton, PayoutForm } from "@/components/forms";
-import { Addr, Amount, Empty, PageHead, Panel, StateBadge, TxLink } from "@/components/ui";
+import { Addr, Amount, Empty, PageHead, Panel, PayoutTxs, StateBadge } from "@/components/ui";
 import { api, getOverview, tokenMap } from "@/lib/api";
 import { formatDate, subLabel } from "@/lib/format";
 import type { Payout, PayoutState } from "@/lib/types";
@@ -88,7 +88,7 @@ export default async function PayoutsPage(props: PageProps<"/payouts">) {
                     const released = p.releaseAt ? new Date(p.releaseAt).getTime() <= now : false;
                     return (
                       <tr key={p.id}>
-                        <td className="faint" style={{ whiteSpace: "nowrap" }}>
+                        <td className="faint" style={{ minWidth: 92 }}>
                           {formatDate(p.createdAt)}
                         </td>
                         <td className="num">
@@ -114,7 +114,7 @@ export default async function PayoutsPage(props: PageProps<"/payouts">) {
                           )}
                         </td>
                         <td>
-                          <TxLink hash={p.txHash} network={overview.network} />
+                          <PayoutTxs payout={p} network={overview.network} />
                         </td>
                         <td>
                           {p.state === "queued" && (
