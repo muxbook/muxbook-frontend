@@ -1,0 +1,29 @@
+{
+  "name": "muxbook-frontend",
+  "version": "0.1.0",
+  "description": "Operations console for Muxbook omnibus accounts on Stellar.",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": "github:muxbook/muxbook-frontend",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

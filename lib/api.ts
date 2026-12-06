@@ -1,0 +1,66 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { Overview, TokenInfo } from "./types";
+
+/**
+ * Talks to muxbook-backend from the server. The API key lives only in the
+ * server environment; nothing here runs in the browser.
+ */
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function config(): { url: string; key: string } {
+  const url = process.env.MUXBOOK_API_URL;
+  const key = process.env.MUXBOOK_API_KEY;
+  if (!url || !key) throw new ApiError(500, "not_configured", "MUXBOOK_API_URL and MUXBOOK_API_KEY must be set");
+  return { url: url.replace(/\/$/, ""), key };
+}
+
+export async function api<T>(path: string, init: { method?: string; body?: unknown; idempotencyKey?: string } = {}): Promise<T> {
+  const { url, key } = config();
+  const headers: Record<string, string> = { authorization: `Bearer ${key}` };
+  if (init.body !== undefined) headers["content-type"] = "application/json";
+  if (init.idempotencyKey) headers["idempotency-key"] = init.idempotencyKey;
+
+  let response: Response;
+  try {
+    response = await fetch(`${url}${path}`, {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(503, "unreachable", `The Muxbook backend at ${url} is not answering.`);
+  }
+  const text = await response.text();
+  const data = text ? (JSON.parse(text) as unknown) : null;
+  if (!response.ok) {
+    const error = (data as { error?: { code?: string; message?: string } } | null)?.error;
+    throw new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
+  }
+  return data as T;
+}
+
+/** Fetched once per request, shared by the layout and pages. */
+export const getOverview = cache(() => api<Overview>("/v1/overview"));
+
+export const getTokens = cache(async () => {
+  const { tokens } = await api<{ tokens: TokenInfo[] }>("/v1/tokens");
+  return tokens;
+});
+
+/** Token metadata by contract id. */
+export async function tokenMap(): Promise<Map<string, TokenInfo>> {
+  return new Map((await getTokens()).map((t) => [t.token, t]));
+}
