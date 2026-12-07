@@ -58,6 +58,7 @@ export async function Shell({ children }: { children: ReactNode }) {
             <span className="nav-label">Audit</span>
             <NavLink href="/events">Chain events</NavLink>
             <NavLink href="/reconciliations">Reconciliation</NavLink>
+            <NavLink href="/webhooks">Webhooks</NavLink>
             <NavLink href="/config">Account rules</NavLink>
           </div>
         </nav>

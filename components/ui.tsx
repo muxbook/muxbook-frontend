@@ -95,6 +95,8 @@ const STATE_TONE: Record<string, string> = {
   sent: "green",
   recorded: "green",
   matched: "green",
+  delivered: "green",
+  pending: "amber",
   queued: "amber",
   submitting: "blue",
   submitted: "blue",

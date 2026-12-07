@@ -18,12 +18,14 @@ Operations staff use it to issue deposit addresses, follow each customer's balan
 |---|---|
 | **Overview** | What the account holds on chain against what it owes customers, suspense and the payout queue; the latest reconciliation; indexer progress; recent chain activity |
 | **Customers** | Search, register (issues the `W…` address), balances per token |
-| **Customer** | Deposit address with copy, balance / in flight / available, full account history with transactions, payouts, and a payout form |
+| **Customer** | Deposit address with copy, balance / in flight / available, full account history with transactions (downloadable as CSV), payouts with their queue, send and cancel transactions, and a payout form |
+| **Address lookup** | Paste any `G…`, `M…`, `C…` or `W…` address to see whether it is a customer's deposit address |
 | **Suspense** | Deposits that arrived at the plain `C…` address, each with an assign form; funded sub-accounts nobody was issued |
 | **Payouts** | Every payout request and its chain state; cancel or execute queued payouts; new payout |
 | **Book transfers** | Moves between sub-accounts, recorded on chain as events |
 | **Chain events** | The indexed record the ledger is built from, filterable by kind |
 | **Reconciliation** | Token balance against ledger balance, read at the same ledger; run one on demand |
+| **Webhooks** | Notification deliveries with attempts and last error; send an abandoned one again |
 | **Account rules** | Live from the contract: pause state, thresholds, signers, per-token limits and today's spend |
 
 Light and dark themes follow the system setting. The layout works down to phone width.

@@ -147,3 +147,14 @@ export interface UnregisteredSub {
   depositAddress: string;
   balances: Balance[];
 }
+
+export interface WebhookDelivery {
+  id: string;
+  type: string;
+  status: "delivered" | "pending" | "failed";
+  attempts: number;
+  lastError: string | null;
+  nextAttemptAt: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
+}

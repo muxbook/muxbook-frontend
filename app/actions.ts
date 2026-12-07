@@ -171,3 +171,15 @@ export async function runReconciliation(_state: ActionState, _form: FormData): P
   revalidatePath("/");
   return result;
 }
+
+// ---------- webhooks ----------
+
+export async function retryWebhook(id: string, _state: ActionState, _form: FormData): Promise<ActionState> {
+  await requireSession();
+  const result = await attempt(async () => {
+    await api(`/v1/webhooks/${encodeURIComponent(id)}/retry`, { method: "POST" });
+    return { ok: true, message: "Scheduled for another attempt" };
+  });
+  revalidatePath("/webhooks");
+  return result;
+}
