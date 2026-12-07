@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
-import type { Overview, TokenInfo } from "./types";
+import type { Overview, TokenInfo, WebhookDelivery } from "./types";
 
 /**
  * Talks to muxbook-backend from the server. The API key lives only in the
@@ -58,6 +58,16 @@ export const getOverview = cache(() => api<Overview>("/v1/overview"));
 export const getTokens = cache(async () => {
   const { tokens } = await api<{ tokens: TokenInfo[] }>("/v1/tokens");
   return tokens;
+});
+
+/** Notifications that used every attempt; zero when none (or when the backend can't say). */
+export const getFailedWebhookCount = cache(async (): Promise<number> => {
+  try {
+    const { deliveries } = await api<{ deliveries: WebhookDelivery[] }>("/v1/webhooks?status=failed&limit=100");
+    return deliveries.length;
+  } catch {
+    return 0;
+  }
 });
 
 /** Token metadata by contract id. */

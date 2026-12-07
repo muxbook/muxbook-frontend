@@ -1,17 +1,18 @@
 import Link from "next/link";
 
 import { Addr, Amount, Empty, PageHead, Panel, Stamp, TxLink } from "@/components/ui";
-import { api, getOverview, tokenMap } from "@/lib/api";
+import { api, getFailedWebhookCount, getOverview, tokenMap } from "@/lib/api";
 import { describeEvent, KIND_LABEL } from "@/lib/events";
 import { formatAmount, formatDate, formatLedger, shortAddress } from "@/lib/format";
 import type { ChainEvent, UnregisteredSub } from "@/lib/types";
 
 export default async function OverviewPage() {
-  const [overview, tokens, { events }, { subAccounts: unregistered }] = await Promise.all([
+  const [overview, tokens, { events }, { subAccounts: unregistered }, failedWebhooks] = await Promise.all([
     getOverview(),
     tokenMap(),
     api<{ events: ChainEvent[] }>("/v1/events?limit=8"),
     api<{ subAccounts: UnregisteredSub[] }>("/v1/sub-accounts/unregistered"),
+    getFailedWebhookCount(),
   ]);
 
   return (
@@ -21,6 +22,13 @@ export default async function OverviewPage() {
         title="The books"
         lede="What the account holds on chain, who it is owed to, and whether the two agree. Every figure comes from indexed Stellar events."
       />
+
+      {failedWebhooks > 0 && (
+        <div className="notice error" style={{ marginBottom: 20 }} role="alert">
+          {failedWebhooks >= 100 ? "100 or more" : failedWebhooks} webhook notification{failedWebhooks === 1 ? " has" : "s have"} used every
+          attempt and will not be retried by themselves. <Link href="/webhooks?status=failed">Review and send again →</Link>
+        </div>
+      )}
 
       {unregistered.length > 0 && (
         <div className="notice warn" style={{ marginBottom: 20 }}>

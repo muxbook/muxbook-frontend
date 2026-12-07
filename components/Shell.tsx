@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { logout } from "@/app/actions";
-import { getOverview } from "@/lib/api";
+import { getFailedWebhookCount, getOverview } from "@/lib/api";
 import { explorer, formatLedger, shortAddress } from "@/lib/format";
 import type { Overview } from "@/lib/types";
 
@@ -17,6 +17,7 @@ export async function Shell({ children }: { children: ReactNode }) {
   } catch {
     overview = null;
   }
+  const failedWebhooks = overview ? await getFailedWebhookCount() : 0;
   const lag = overview?.indexer.lagLedgers;
   const indexerTone = !overview ? "red" : overview.indexer.lastError ? "red" : lag !== null && lag !== undefined && lag <= 5 ? "green" : "amber";
   const indexerText = !overview
@@ -58,7 +59,9 @@ export async function Shell({ children }: { children: ReactNode }) {
             <span className="nav-label">Audit</span>
             <NavLink href="/events">Chain events</NavLink>
             <NavLink href="/reconciliations">Reconciliation</NavLink>
-            <NavLink href="/webhooks">Webhooks</NavLink>
+            <NavLink href="/webhooks" count={failedWebhooks > 0 ? `${failedWebhooks >= 100 ? "99+" : failedWebhooks} failed` : undefined}>
+              Webhooks
+            </NavLink>
             <NavLink href="/config">Account rules</NavLink>
           </div>
         </nav>
