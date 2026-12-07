@@ -32,6 +32,9 @@ export async function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <aside className="sidebar">
         <Link href="/" className="brand" aria-label="Muxbook overview">
           <BrandMark />
@@ -91,7 +94,7 @@ export async function Shell({ children }: { children: ReactNode }) {
           <span className="topbar-spacer" />
           <span className={`badge ${indexerTone}`}>{indexerText}</span>
         </div>
-        <main className="content" id="main">
+        <main className="content" id="main" tabIndex={-1}>
           {children}
         </main>
       </div>
