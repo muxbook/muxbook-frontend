@@ -10,6 +10,8 @@ import { api, ApiError, getOverview, tokenMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { CustomerDetail, EntryLine, Payout } from "@/lib/types";
 
+const ENTRIES_PER_PAGE = 25;
+
 export async function generateMetadata(props: PageProps<"/customers/[subId]">): Promise<Metadata> {
   const { subId } = await props.params;
   return { title: `Customer #${subId}` };
@@ -18,6 +20,8 @@ export async function generateMetadata(props: PageProps<"/customers/[subId]">): 
 export default async function CustomerPage(props: PageProps<"/customers/[subId]">) {
   const { subId } = await props.params;
   if (!/^\d{1,20}$/.test(subId) || subId === "0") notFound();
+  const search = await props.searchParams;
+  const before = typeof search.before === "string" && /^\d{1,18}$/.test(search.before) ? search.before : "";
 
   let customer: CustomerDetail;
   try {
@@ -27,7 +31,7 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
     throw error;
   }
   const [{ entries }, { payouts }, tokens, overview] = await Promise.all([
-    api<{ entries: EntryLine[] }>(`/v1/customers/${subId}/entries?limit=50`),
+    api<{ entries: EntryLine[] }>(`/v1/customers/${subId}/entries?limit=${ENTRIES_PER_PAGE}${before ? `&before=${before}` : ""}`),
     api<{ payouts: Payout[] }>(`/v1/payouts?subId=${subId}&limit=20`),
     tokenMap(),
     getOverview(),
@@ -139,6 +143,14 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
                   </tbody>
                 </table>
               </div>
+            )}
+            {(before || entries.length === ENTRIES_PER_PAGE) && (
+              <nav className="pager" aria-label="Account history pages">
+                {before ? <Link href={`/customers/${customer.subId}`}>← Newest</Link> : <span />}
+                {entries.length === ENTRIES_PER_PAGE && (
+                  <Link href={`/customers/${customer.subId}?before=${entries[entries.length - 1]!.entryId}`}>Older entries →</Link>
+                )}
+              </nav>
             )}
           </section>
 
