@@ -1081,3 +1081,64 @@ select:focus {
 #main:focus {
   outline: none;
 }
+
+/* ---------- print: a customer page works as a statement ---------- */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --paper: #fff;
+    --paper-raised: #fff;
+    --ink: #000;
+    --ink-soft: #222;
+    --ink-faint: #444;
+    --rule: #999;
+    --rule-strong: #666;
+    --shadow: none;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .skip-link,
+  .sidebar,
+  .topbar,
+  .tabs,
+  .toolbar,
+  .pager,
+  .inline-actions,
+  .button,
+  button,
+  form,
+  .panel:has(form),
+  .nextjs-toast,
+  nextjs-portal {
+    display: none !important;
+  }
+  .shell {
+    display: block;
+    background: #fff;
+  }
+  .grid-main {
+    display: block;
+  }
+  .content {
+    padding: 0;
+    max-width: none;
+  }
+  .table-wrap {
+    overflow: visible;
+    box-shadow: none;
+  }
+  tr,
+  .panel {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  h1,
+  h2 {
+    break-after: avoid;
+  }
+}
