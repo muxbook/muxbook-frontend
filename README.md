@@ -36,6 +36,7 @@ Light and dark themes follow the system setting. The layout works down to phone 
 
 - **The backend API key never reaches the browser.** Pages are React Server Components and mutations are Server Actions; both call `muxbook-backend` from the server (`lib/api.ts` is `server-only`).
 - **Sign-in.** One console password (`CONSOLE_PASSWORD`). The session is an HttpOnly, SameSite=Strict cookie holding an expiry and its HMAC-SHA256 under `CONSOLE_SESSION_SECRET`, valid for 12 hours. `proxy.ts` turns away requests without a valid session, and every Server Action checks the session again.
+- **Guessing is throttled.** Five wrong passwords lock a client out for 15 minutes, and fifty wrong passwords across all clients lock everyone out for the same time. The count is kept in memory (it resets on restart) and the client is read from `X-Forwarded-For`, so run the console behind a proxy you control.
 - **No admin powers.** The console can pay out, queue, cancel and record book transfers, all within the limits the contract enforces. Signer, threshold, policy and unpause changes need the admin keys, which stay with the backend's admin CLI.
 - **Idempotent payouts.** Each payout form carries a fresh idempotency key. A double click or a retry sends the same key, and the backend returns the first request instead of paying twice.
 

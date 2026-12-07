@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { api, ApiError, tokenMap } from "@/lib/api";
 import { formatAmount, parseAmount } from "@/lib/format";
+import { createThrottle } from "@/lib/throttle";
 import { createSessionToken, passwordMatches, SESSION_COOKIE, SESSION_SECONDS, sessionConfigured, verifySessionToken } from "@/lib/session";
 import type { BookTransfer, Customer, Payout } from "@/lib/types";
 
@@ -42,13 +43,28 @@ async function amountFor(token: string, input: string): Promise<{ amount: bigint
 
 // ---------- sign-in ----------
 
+/** Five wrong passwords per client, fifty overall, per 15 minutes. */
+const signInThrottle = createThrottle({ perClient: 5, overall: 50, windowMs: 15 * 60 * 1000 });
+
+async function clientAddress(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+}
+
 export async function login(_state: ActionState, form: FormData): Promise<ActionState> {
   if (!sessionConfigured()) {
     return { ok: false, message: "Sign-in is not configured: set CONSOLE_PASSWORD and CONSOLE_SESSION_SECRET (32+ characters)." };
   }
+  const client = await clientAddress();
+  const blocked = signInThrottle.blockedFor(client);
+  if (blocked > 0) {
+    return { ok: false, message: `Too many wrong passwords. Try again in ${Math.ceil(blocked / 60)} min.` };
+  }
   if (!passwordMatches(String(form.get("password") ?? ""))) {
+    signInThrottle.fail(client);
     return { ok: false, message: "That password is not right." };
   }
+  signInThrottle.succeed(client);
   const store = await cookies();
   store.set(SESSION_COOKIE, createSessionToken(), {
     httpOnly: true,
