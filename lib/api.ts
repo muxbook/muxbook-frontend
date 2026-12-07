@@ -64,3 +64,29 @@ export const getTokens = cache(async () => {
 export async function tokenMap(): Promise<Map<string, TokenInfo>> {
   return new Map((await getTokens()).map((t) => [t.token, t]));
 }
+
+/** Fetches a non-JSON body (a CSV export) from the backend. */
+export async function apiText(path: string): Promise<{ text: string; contentType: string; disposition: string | null }> {
+  const { url, key } = config();
+  let response: Response;
+  try {
+    response = await fetch(`${url}${path}`, { headers: { authorization: `Bearer ${key}` }, cache: "no-store" });
+  } catch {
+    throw new ApiError(503, "unreachable", `The Muxbook backend at ${url} is not answering.`);
+  }
+  const text = await response.text();
+  if (!response.ok) {
+    let error: { code?: string; message?: string } | undefined;
+    try {
+      error = (JSON.parse(text) as { error?: { code?: string; message?: string } }).error;
+    } catch {
+      // not JSON; fall through to the generic message
+    }
+    throw new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
+  }
+  return {
+    text,
+    contentType: response.headers.get("content-type") ?? "text/csv; charset=utf-8",
+    disposition: response.headers.get("content-disposition"),
+  };
+}

@@ -48,9 +48,14 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
           )
         }
       >
-        <Link href="/customers" className="button secondary">
-          All customers
-        </Link>
+        <div className="inline-actions">
+          <a href={`/customers/${customer.subId}/journal`} className="button secondary" download>
+            Download journal (CSV)
+          </a>
+          <Link href="/customers" className="button secondary">
+            All customers
+          </Link>
+        </div>
       </PageHead>
 
       <section style={{ marginBottom: 28 }}>
