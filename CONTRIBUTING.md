@@ -22,6 +22,7 @@ Read the Next.js guides in `node_modules/next/dist/docs/` before changing routin
 - **Every action checks the session.** Server Actions call `requireSession` first; `proxy.ts` is not a security boundary on its own.
 - **Money-moving forms carry an idempotency key**, created once per form instance, so a double click can't pay twice.
 - **Amounts are base-unit strings.** Convert with `parseAmount` and `formatAmount`; never go through `Number`.
+- **Pages and routes are covered by the proxy.** `test/proxy.test.ts` checks the matcher; a new public route needs an entry there on purpose.
 - **Show what the chain says.** Don't invent balances or states the backend didn't return, and don't use placeholder data.
 - **One theme everywhere.** Use the tokens in `app/globals.css`; new pages, error pages and loading states must match the rest in light and dark.
 
