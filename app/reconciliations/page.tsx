@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { runReconciliation } from "@/app/actions";
 import { ActionButton } from "@/components/forms";
@@ -9,11 +10,18 @@ import type { Reconciliation } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Reconciliation" };
 
-export default async function ReconciliationsPage() {
-  const [{ reconciliations }, tokens] = await Promise.all([
-    api<{ reconciliations: Reconciliation[] }>("/v1/reconciliations?limit=100"),
+export default async function ReconciliationsPage(props: PageProps<"/reconciliations">) {
+  const params = await props.searchParams;
+  const exceptionsOnly = params.show === "exceptions";
+  const [{ reconciliations: recent }, tokens] = await Promise.all([
+    api<{ reconciliations: Reconciliation[] }>("/v1/reconciliations?limit=200"),
     tokenMap(),
   ]);
+  // Checks run every minute, so most rows are routine. "Exceptions" keeps the
+  // ones that found a difference or could not read the chain.
+  const problems = recent.filter((r) => r.status === "mismatch" || r.status === "error");
+  const reconciliations = exceptionsOnly ? problems : recent;
+  const lastMismatch = recent.find((r) => r.status === "mismatch");
 
   return (
     <>
@@ -25,9 +33,32 @@ export default async function ReconciliationsPage() {
         <ActionButton action={runReconciliation} label="Reconcile now" pending="Reading the chain…" variant="primary" />
       </PageHead>
 
+      {recent.length > 0 && (
+        <>
+          <p className="soft" style={{ marginTop: 0 }}>
+            {recent.length} recent checks.{" "}
+            {lastMismatch
+              ? `The last mismatch was ${formatDate(lastMismatch.createdAt)}.`
+              : "None of them found a mismatch."}
+          </p>
+          <nav className="tabs" aria-label="Filter checks">
+            <Link href="/reconciliations" className="tab" aria-current={exceptionsOnly ? undefined : "true"}>
+              All checks
+            </Link>
+            <Link href="/reconciliations?show=exceptions" className="tab" aria-current={exceptionsOnly ? "true" : undefined}>
+              Exceptions{problems.length > 0 ? ` (${problems.length})` : ""}
+            </Link>
+          </nav>
+        </>
+      )}
+
       {reconciliations.length === 0 ? (
         <Panel>
-          <Empty title="No checks yet">The backend reconciles every minute once the indexer has caught up.</Empty>
+          {recent.length === 0 ? (
+            <Empty title="No checks yet">The backend reconciles every minute once the indexer has caught up.</Empty>
+          ) : (
+            <Empty title="No exceptions">Every recent check matched.</Empty>
+          )}
         </Panel>
       ) : (
         <div className="table-wrap">
