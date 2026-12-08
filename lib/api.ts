@@ -19,6 +19,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Builds the error for a non-2xx response from its body, which may not be JSON. */
+function failure(response: Response, text: string): ApiError {
+  let error: { code?: string; message?: string } | undefined;
+  try {
+    error = (JSON.parse(text) as { error?: { code?: string; message?: string } } | null)?.error;
+  } catch {
+    // not JSON; fall back to the generic message
+  }
+  return new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
+}
+
 function config(): { url: string; key: string } {
   const url = process.env.MUXBOOK_API_URL;
   const key = process.env.MUXBOOK_API_KEY;
@@ -44,12 +55,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     throw new ApiError(503, "unreachable", `The Muxbook backend at ${url} is not answering.`);
   }
   const text = await response.text();
-  const data = text ? (JSON.parse(text) as unknown) : null;
-  if (!response.ok) {
-    const error = (data as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
-  }
-  return data as T;
+  if (!response.ok) throw failure(response, text);
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 /** Fetched once per request, shared by the layout and pages. */
@@ -85,15 +92,7 @@ export async function apiText(path: string): Promise<{ text: string; contentType
     throw new ApiError(503, "unreachable", `The Muxbook backend at ${url} is not answering.`);
   }
   const text = await response.text();
-  if (!response.ok) {
-    let error: { code?: string; message?: string } | undefined;
-    try {
-      error = (JSON.parse(text) as { error?: { code?: string; message?: string } }).error;
-    } catch {
-      // not JSON; fall through to the generic message
-    }
-    throw new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
-  }
+  if (!response.ok) throw failure(response, text);
   return {
     text,
     contentType: response.headers.get("content-type") ?? "text/csv; charset=utf-8",
