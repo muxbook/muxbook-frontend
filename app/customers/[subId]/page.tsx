@@ -191,6 +191,11 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
                         </td>
                         <td>
                           <StateBadge state={p.state} />
+                          {p.error && (p.state === "failed" || p.state === "submitted") && (
+                            <div className="debit" style={{ fontSize: 12, marginTop: 3, maxWidth: 280 }}>
+                              {p.error}
+                            </div>
+                          )}
                         </td>
                         <td>
                           <PayoutTxs payout={p} network={overview.network} />
