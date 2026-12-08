@@ -14,6 +14,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Seconds the backend asked us to wait (a 429's Retry-After), if it said. */
+    readonly retryAfter: number | null = null,
   ) {
     super(message);
   }
@@ -27,7 +29,9 @@ function failure(response: Response, text: string): ApiError {
   } catch {
     // not JSON; fall back to the generic message
   }
-  return new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`);
+  const wait = Number(response.headers.get("retry-after"));
+  const retryAfter = Number.isFinite(wait) && wait > 0 ? wait : null;
+  return new ApiError(response.status, error?.code ?? "error", error?.message ?? `HTTP ${response.status}`, retryAfter);
 }
 
 function config(): { url: string; key: string } {

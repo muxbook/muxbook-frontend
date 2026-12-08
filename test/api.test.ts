@@ -22,6 +22,23 @@ afterEach(() => {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 describe("api", () => {
+  it("keeps how long the backend asked us to wait after a 429", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ error: { code: "too_many_attempts", message: "slow down" } }), {
+        status: 429,
+        headers: { "retry-after": "120" },
+      }),
+    );
+    await expect(api("/v1/overview")).rejects.toMatchObject({ status: 429, code: "too_many_attempts", retryAfter: 120 });
+  });
+
+  it("has no retryAfter when the header is missing or not a number", async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "x", message: "m" } }, 500));
+    await expect(api("/v1/overview")).rejects.toMatchObject({ retryAfter: null });
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 429, headers: { "retry-after": "soon" } }));
+    await expect(api("/v1/overview")).rejects.toMatchObject({ retryAfter: null });
+  });
+
   it("sends the key as a bearer token to the configured URL, without a double slash", async () => {
     fetchMock.mockResolvedValue(json({ ok: true }));
     expect(await api("/v1/overview")).toEqual({ ok: true });
