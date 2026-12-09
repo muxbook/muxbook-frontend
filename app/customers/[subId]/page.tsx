@@ -8,6 +8,7 @@ import { PayoutForm } from "@/components/forms";
 import { Addr, Amount, Empty, PageHead, Panel, PayoutTxs, StateBadge, TxLink } from "@/components/ui";
 import { api, ApiError, getOverview, tokenMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { parseDigits } from "@/lib/params";
 import type { CustomerDetail, EntryLine, Payout } from "@/lib/types";
 
 const ENTRIES_PER_PAGE = 25;
@@ -21,7 +22,7 @@ export default async function CustomerPage(props: PageProps<"/customers/[subId]"
   const { subId } = await props.params;
   if (!/^\d{1,20}$/.test(subId) || subId === "0") notFound();
   const search = await props.searchParams;
-  const before = typeof search.before === "string" && /^\d{1,18}$/.test(search.before) ? search.before : "";
+  const before = parseDigits(search.before, 18);
 
   let customer: CustomerDetail;
   try {
