@@ -6,6 +6,7 @@ import { CustomerForm } from "@/components/forms";
 import { Addr, Amount, Empty, PageHead, Panel } from "@/components/ui";
 import { api, getOverview, tokenMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { parseOffset, parseSearch } from "@/lib/params";
 import type { Balance, Customer } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Customers" };
@@ -14,8 +15,8 @@ const PAGE = 25;
 
 export default async function CustomersPage(props: PageProps<"/customers">) {
   const params = await props.searchParams;
-  const q = typeof params.q === "string" ? params.q.trim() : "";
-  const offset = Math.max(0, Number(typeof params.offset === "string" ? params.offset : 0) || 0);
+  const q = parseSearch(params.q);
+  const offset = parseOffset(params.offset);
 
   const query = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
   if (q) query.set("q", q);
