@@ -5,6 +5,7 @@ import { Empty, PageHead, Panel, TxLink } from "@/components/ui";
 import { api, getOverview, tokenMap } from "@/lib/api";
 import { describeEvent, EVENT_KINDS, KIND_LABEL } from "@/lib/events";
 import { formatDate, formatLedger, shortAddress } from "@/lib/format";
+import { parseChoice } from "@/lib/params";
 import type { ChainEvent } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Chain events" };
@@ -13,7 +14,7 @@ const PAGE = 50;
 
 export default async function EventsPage(props: PageProps<"/events">) {
   const params = await props.searchParams;
-  const kind = EVENT_KINDS.some((k) => k.value === params.kind) ? String(params.kind) : "";
+  const kind = parseChoice(params.kind, EVENT_KINDS.map((k) => k.value));
   const before = typeof params.before === "string" && /^[0-9-]{1,64}$/.test(params.before) ? params.before : "";
 
   const query = new URLSearchParams({ limit: String(PAGE) });

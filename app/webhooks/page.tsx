@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/forms";
 import { Empty, PageHead, Panel, StateBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { parseChoice } from "@/lib/params";
 import type { WebhookDelivery } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Webhooks" };
@@ -19,7 +20,7 @@ const STATUSES = [
 
 export default async function WebhooksPage(props: PageProps<"/webhooks">) {
   const params = await props.searchParams;
-  const status = STATUSES.some((s) => s.value === params.status) ? String(params.status) : "";
+  const status = parseChoice(params.status, STATUSES.map((s) => s.value));
   const query = new URLSearchParams({ limit: "100" });
   if (status) query.set("status", status);
   const { deliveries } = await api<{ deliveries: WebhookDelivery[] }>(`/v1/webhooks?${query}`);

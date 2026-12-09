@@ -6,6 +6,7 @@ import { ActionButton, PayoutForm } from "@/components/forms";
 import { Addr, Amount, Empty, PageHead, Panel, PayoutTxs, StateBadge } from "@/components/ui";
 import { api, getOverview, tokenMap } from "@/lib/api";
 import { formatDate, subLabel } from "@/lib/format";
+import { parseChoice, parseDigits } from "@/lib/params";
 import type { Payout, PayoutState } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Payouts" };
@@ -21,8 +22,8 @@ const STATES: { value: PayoutState | ""; label: string }[] = [
 
 export default async function PayoutsPage(props: PageProps<"/payouts">) {
   const params = await props.searchParams;
-  const state = STATES.some((s) => s.value === params.state) ? String(params.state) : "";
-  const subId = typeof params.subId === "string" && /^\d+$/.test(params.subId) ? params.subId : "";
+  const state = parseChoice(params.state, STATES.map((s) => s.value)) as PayoutState | "";
+  const subId = parseDigits(params.subId);
 
   const query = new URLSearchParams({ limit: "100" });
   if (state) query.set("state", state);
