@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseChoice, parseDigits, parseOffset, parseSearch } from "../lib/params";
+import { parseChoice, parseDigits, parseOffset, parseSearch, safeNext } from "../lib/params";
 
 describe("parseOffset", () => {
   it("accepts whole numbers", () => {
@@ -56,5 +56,39 @@ describe("parseSearch", () => {
   it("ignores missing and repeated values", () => {
     expect(parseSearch(undefined)).toBe("");
     expect(parseSearch(["a", "b"])).toBe("");
+  });
+});
+
+describe("safeNext", () => {
+  it("keeps paths on this site, with their query", () => {
+    expect(safeNext("/payouts?state=failed")).toBe("/payouts?state=failed");
+    expect(safeNext("/customers/12")).toBe("/customers/12");
+  });
+
+  it("sends anything that could leave the site to the overview", () => {
+    for (const bad of [
+      "//evil.example",
+      "/\\evil.example",
+      "https://evil.example",
+      "javascript:alert(1)",
+      "evil",
+      "/\t/evil.example",
+      "/a\nb",
+      "",
+      undefined,
+      ["/ok"],
+    ]) {
+      expect(safeNext(bad as string)).toBe("/");
+    }
+  });
+
+  it("does not loop back to the sign-in page", () => {
+    expect(safeNext("/login")).toBe("/");
+    expect(safeNext("/login?next=/payouts")).toBe("/");
+    expect(safeNext("/loginfo")).toBe("/loginfo");
+  });
+
+  it("refuses very long values", () => {
+    expect(safeNext("/" + "a".repeat(2000))).toBe("/");
   });
 });

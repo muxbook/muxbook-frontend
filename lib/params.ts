@@ -27,3 +27,18 @@ export function parseChoice(value: Param, allowed: readonly string[]): string {
 export function parseSearch(value: Param, maxLength = 100): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
+
+/**
+ * Where to go after signing in. Only a path on this site is allowed: a value
+ * like `//evil.example` or `/\evil.example` is read by browsers as another
+ * host, so anything that is not a plain absolute path becomes "/".
+ */
+export function safeNext(value: Param): string {
+  if (typeof value !== "string" || value.length > 2000) return "/";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  // Backslashes and control characters (tabs and newlines are stripped by browsers).
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return "/";
+  // Signing in just to land on the sign-in page again is a loop.
+  if (value === "/login" || value.startsWith("/login?") || value.startsWith("/login/")) return "/";
+  return value;
+}
