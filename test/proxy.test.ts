@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { config, proxy } from "../proxy";
+import { safeNext } from "../lib/params";
 import { createSessionToken, SESSION_COOKIE } from "../lib/session";
 
 const original = { ...process.env };
@@ -29,6 +30,13 @@ describe("proxy", () => {
     const target = new URL(response.headers.get("location")!);
     expect(target.pathname).toBe("/login");
     expect(target.searchParams.get("next")).toBe("/customers/7?before=3");
+  });
+
+  it("writes a next value the sign-in page will accept", () => {
+    for (const path of ["/payouts?state=failed&subId=7", "/customers/12?before=99", "/events?kind=deposit"]) {
+      const target = new URL(proxy(request(path)).headers.get("location")!);
+      expect(safeNext(target.searchParams.get("next"))).toBe(path);
+    }
   });
 
   it("does not add a next parameter for the home page", () => {
