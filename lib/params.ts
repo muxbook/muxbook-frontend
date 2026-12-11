@@ -4,7 +4,7 @@
  * passing odd input on to the backend, where it would become an error page.
  */
 
-type Param = string | string[] | undefined;
+type Param = string | string[] | null | undefined;
 
 /** A page offset: a whole number from 0 up to a sane ceiling, otherwise 0. */
 export function parseOffset(value: Param, max = 1_000_000): number {
