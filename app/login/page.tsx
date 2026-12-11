@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { login } from "@/app/actions";
 import { LoginForm } from "@/components/forms";
 import { BrandMark } from "@/components/ui";
+import { safeNext } from "@/lib/params";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -13,7 +14,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
   const store = await cookies();
   if (verifySessionToken(store.get(SESSION_COOKIE)?.value)) redirect("/");
   const { next } = await props.searchParams;
-  const target = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const target = safeNext(next);
 
   return (
     <main className="signin">

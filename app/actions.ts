@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { api, ApiError, tokenMap } from "@/lib/api";
 import { formatAmount, parseAmount } from "@/lib/format";
+import { safeNext } from "@/lib/params";
 import { createThrottle } from "@/lib/throttle";
 import { createSessionToken, passwordMatches, SESSION_COOKIE, SESSION_SECONDS, sessionConfigured, verifySessionToken } from "@/lib/session";
 import type { BookTransfer, Customer, Payout } from "@/lib/types";
@@ -74,7 +75,7 @@ export async function login(_state: ActionState, form: FormData): Promise<Action
     maxAge: SESSION_SECONDS,
   });
   const next = field(form, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  redirect(safeNext(next));
 }
 
 export async function logout(): Promise<void> {
